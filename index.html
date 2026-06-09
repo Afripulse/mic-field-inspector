@@ -1,0 +1,900 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="MIC">
+<meta name="theme-color" content="#1e2d4e">
+<meta name="description" content="Ministry of Industry & Commerce — Company Visit Field App">
+<link rel="manifest" href="./manifest.json">
+<link rel="apple-touch-icon" href="./icon-192.png">
+<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
+<title>MIC Field Inspector</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#1e2d4e;--navy2:#253660;--navy3:#2e4070;--navy-light:#3a5080;--accent:#e8a020;--accent2:#f0b030;--blue-mid:#4a6fa5;--blue-soft:#b8ccec;--teal:#2a9d7c;--red:#d94f3a;--amber:#e8a020;--bg:#f0f2f7;--bg2:#e8eaf0;--surface:#ffffff;--border:#dde2ec;--border2:#c8cfde;--text:#1a2540;--text2:#4a5a78;--text3:#8a9ab8;--green:#2a9d7c;--r:10px;--rs:7px}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden;background:var(--bg)}
+body{font-family:'IBM Plex Sans',sans-serif;color:var(--text);font-size:14px;line-height:1.4;overscroll-behavior:none}
+.app{display:flex;flex-direction:column;height:100vh;max-width:430px;margin:0 auto;background:var(--bg);position:relative;overflow:hidden}
+.status-bar{background:var(--navy);height:28px;display:flex;align-items:center;justify-content:space-between;padding:0 16px;flex-shrink:0}
+.sb-left{font-size:11px;color:rgba(255,255,255,.6);font-family:'IBM Plex Mono',monospace}
+.sb-right{display:flex;align-items:center;gap:6px}
+.sb-dot{width:6px;height:6px;border-radius:50%}
+.sb-dot.online{background:#4ade80}.sb-dot.offline{background:#fbbf24}
+.sb-txt{font-size:10px;color:rgba(255,255,255,.5);font-family:'IBM Plex Mono',monospace}
+.header{background:var(--navy);padding:12px 16px 14px;flex-shrink:0}
+.header-row{display:flex;align-items:center;justify-content:space-between}
+.header-logo{display:flex;align-items:center;gap:10px}
+.mic-icon{width:36px;height:36px;flex-shrink:0}
+.header-name{font-size:15px;font-weight:700;color:#fff;letter-spacing:.2px}
+.header-sub{font-size:11px;color:var(--blue-soft);opacity:.8;margin-top:1px}
+.header-btns{display:flex;gap:8px}
+.hbtn{width:32px;height:32px;border-radius:8px;border:none;background:rgba(255,255,255,.1);cursor:pointer;display:flex;align-items:center;justify-content:center;color:rgba(255,255,255,.8)}
+.hbtn svg{width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.offline-banner{background:#2e4a1a;border-bottom:1px solid #4a7a2a;padding:7px 16px;display:flex;align-items:center;gap:8px;font-size:12px;color:#a0d878;flex-shrink:0}
+.offline-banner.hidden{display:none}
+.ob-dot{width:7px;height:7px;border-radius:50%;background:#7ecf3a;flex-shrink:0}
+.screen{display:none;flex:1;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch}
+.screen.active{display:flex;flex-direction:column}
+#s-home{padding:0 0 80px}
+.today-section{background:var(--navy2);padding:16px;margin-bottom:0}
+.today-label{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.8px;color:var(--blue-soft);margin-bottom:10px}
+.stats-row{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.stat-box{background:rgba(255,255,255,.09);border-radius:var(--rs);padding:10px 8px;text-align:center;border:1px solid rgba(255,255,255,.07)}
+.stat-box .sn{font-size:22px;font-weight:700;color:#fff;line-height:1}
+.stat-box .sl{font-size:10px;color:var(--blue-soft);margin-top:3px;text-transform:uppercase;letter-spacing:.5px}
+.section-head{display:flex;align-items:center;justify-content:space-between;padding:14px 16px 8px}
+.section-head h3{font-size:13px;font-weight:600;color:var(--text)}
+.section-head a{font-size:12px;color:var(--blue-mid);font-weight:500}
+.visit-list{padding:0 12px}
+.vcard{background:var(--surface);border-radius:var(--r);border:1px solid var(--border);margin-bottom:8px;overflow:hidden;cursor:pointer;transition:border-color .15s,transform .1s}
+.vcard:active{transform:scale(.99);border-color:var(--navy)}
+.vcard-body{padding:12px 14px}
+.vcard-top{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;margin-bottom:8px}
+.vcard-name{font-size:14px;font-weight:600;color:var(--text);line-height:1.3}
+.vcard-loc{font-size:11px;color:var(--text3);margin-top:2px;display:flex;align-items:center;gap:4px}
+.vcard-loc svg{width:11px;height:11px;stroke:currentColor;fill:none;stroke-width:2;flex-shrink:0}
+.badge{font-size:10px;font-weight:700;padding:3px 8px;border-radius:20px;white-space:nowrap;flex-shrink:0;letter-spacing:.3px}
+.badge-synced{background:#d1f5ea;color:#0d6e50}.badge-pending{background:#fff3d4;color:#8a5a00}.badge-draft{background:#eef1f8;color:#4a5a78}.badge-progress{background:#dde8fc;color:#2a4a9a}
+.vcard-meta{display:flex;align-items:center;gap:12px;font-size:11px;color:var(--text3)}
+.vcard-meta span{display:flex;align-items:center;gap:3px}
+.vcard-meta svg{width:11px;height:11px;stroke:currentColor;fill:none;stroke-width:2}
+.vcard-progress{height:3px;background:var(--border);border-radius:2px;margin-top:10px;overflow:hidden}
+.vcard-progress-fill{height:100%;background:var(--navy2);border-radius:2px;transition:width .4s}
+.fab{position:fixed;bottom:72px;right:16px;width:52px;height:52px;border-radius:16px;background:var(--accent);border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 16px rgba(232,160,32,.45);z-index:40;transition:transform .15s}
+.fab:active{transform:scale(.94)}
+.fab svg{width:22px;height:22px;stroke:#fff;fill:none;stroke-width:2.5;stroke-linecap:round}
+#s-form{padding:0;overflow:hidden}
+.form-shell{display:flex;flex-direction:column;height:100%;overflow:hidden}
+.form-header{background:var(--navy);padding:12px 16px;flex-shrink:0}
+.form-header-row{display:flex;align-items:center;gap:10px}
+.back-btn{width:30px;height:30px;border:none;background:rgba(255,255,255,.12);border-radius:8px;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.back-btn svg{width:16px;height:16px;stroke:#fff;fill:none;stroke-width:2.5;stroke-linecap:round}
+.form-header-info{flex:1;min-width:0}
+.form-header-info h2{font-size:14px;font-weight:700;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.form-header-info p{font-size:11px;color:var(--blue-soft);margin-top:1px}
+.save-btn{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);border-radius:8px;padding:6px 12px;font-size:12px;font-weight:600;color:#fff;cursor:pointer;font-family:'IBM Plex Sans',sans-serif;flex-shrink:0}
+.section-tabs-bar{background:var(--surface);border-bottom:1px solid var(--border);overflow-x:auto;scrollbar-width:none;flex-shrink:0}
+.section-tabs-bar::-webkit-scrollbar{display:none}
+.section-tabs{display:flex;padding:0 12px;gap:0;width:max-content}
+.stab{padding:9px 13px;font-size:12px;font-weight:500;color:var(--text3);cursor:pointer;border-bottom:2px solid transparent;white-space:nowrap;transition:all .15s;display:flex;align-items:center;gap:5px}
+.stab.active{color:var(--navy);border-bottom-color:var(--navy);font-weight:600}
+.stab.done{color:var(--teal)}
+.form-scroll{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:14px 14px 16px;background:var(--bg)}
+.sec-card{background:var(--surface);border-radius:var(--r);border:1px solid var(--border);overflow:hidden;margin-bottom:12px}
+.sec-card-head{background:var(--navy);padding:13px 16px}
+.sec-card-head .sc-num{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--blue-soft);margin-bottom:3px}
+.sec-card-head h3{font-size:16px;font-weight:700;color:#fff}
+.sec-card-head p{font-size:11px;color:rgba(255,255,255,.55);margin-top:3px;line-height:1.5}
+.sec-card-body{padding:14px}
+.field{margin-bottom:14px}
+.field:last-child{margin-bottom:0}
+.field label{display:block;font-size:12px;font-weight:600;color:var(--text2);margin-bottom:5px}
+.field label .req{color:var(--red);margin-left:2px}
+.field input[type=text],.field input[type=number],.field input[type=date],.field input[type=email],.field input[type=tel],.field select,.field textarea{width:100%;padding:9px 11px;border:1.5px solid var(--border);border-radius:var(--rs);font-size:13px;font-family:'IBM Plex Sans',sans-serif;color:var(--text);background:var(--surface);outline:none;appearance:none;-webkit-appearance:none;transition:border-color .15s}
+.field input::placeholder,.field textarea::placeholder{color:var(--text3)}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--navy)}
+.field textarea{min-height:80px;resize:vertical;line-height:1.5}
+.field select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%238a9ab8' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 10px center;padding-right:28px}
+.field-hint{font-size:11px;color:var(--text3);margin-top:4px}
+.f2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.chk-list{display:flex;flex-direction:column;gap:6px}
+.chk-item{display:flex;align-items:center;gap:9px;padding:8px 10px;border:1.5px solid var(--border);border-radius:var(--rs);cursor:pointer;transition:border-color .15s}
+.chk-item input[type=checkbox]{width:16px;height:16px;accent-color:var(--navy);flex-shrink:0}
+.chk-item:has(input:checked){border-color:var(--navy);background:#f4f7ff}
+.chk-item span{font-size:13px;color:var(--text)}
+.radio-row{display:flex;flex-wrap:wrap;gap:6px}
+.rpill{padding:7px 13px;border-radius:20px;border:1.5px solid var(--border);font-size:12px;font-weight:500;color:var(--text2);cursor:pointer;transition:all .15s}
+.rpill.sel{background:var(--navy);color:#fff;border-color:var(--navy)}
+.dtable-wrap{overflow-x:auto;border:1px solid var(--border);border-radius:var(--rs);margin-bottom:4px}
+.dtable{width:100%;border-collapse:collapse;font-size:12px;min-width:360px}
+.dtable th{background:var(--bg);padding:7px 8px;text-align:left;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.4px;color:var(--text3);border-bottom:1px solid var(--border)}
+.dtable td{padding:5px 6px;border-bottom:1px solid var(--border)}
+.dtable tr:last-child td{border-bottom:none}
+.dtable input{width:100%;min-width:55px;padding:4px 6px;border:1px solid var(--border);border-radius:5px;font-size:12px;font-family:'IBM Plex Sans',sans-serif;color:var(--text);background:transparent;outline:none}
+.dtable input:focus{border-color:var(--navy);background:#fff}
+.form-footer{background:var(--surface);border-top:1px solid var(--border);padding:10px 14px;display:flex;gap:10px;flex-shrink:0}
+.btn-prev2{flex:1;padding:11px;border-radius:var(--rs);font-size:13px;font-weight:600;font-family:'IBM Plex Sans',sans-serif;cursor:pointer;border:1.5px solid var(--border);background:var(--bg);color:var(--text2);display:flex;align-items:center;justify-content:center;gap:6px}
+.btn-cont{flex:2;padding:11px;border-radius:var(--rs);font-size:13px;font-weight:700;font-family:'IBM Plex Sans',sans-serif;cursor:pointer;border:none;background:var(--navy);color:#fff;display:flex;align-items:center;justify-content:center;gap:6px;transition:background .15s}
+.btn-cont:active{background:var(--navy3)}
+.btn-cont.final{background:var(--accent);color:#1a2540}
+.btn-cont svg,.btn-prev2 svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:2.5;stroke-linecap:round}
+#s-drafts{padding:0 0 80px}
+#s-sync{padding:0 0 80px}
+.sync-hero{background:var(--navy2);padding:16px}
+.conn-row{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--blue-soft)}
+.conn-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.conn-dot.on{background:#4ade80}.conn-dot.off{background:#fbbf24}
+.sync-stats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.ss-box{background:rgba(255,255,255,.08);border-radius:var(--rs);padding:10px;border:1px solid rgba(255,255,255,.06)}
+.ss-n{font-size:20px;font-weight:700;color:#fff}
+.ss-l{font-size:10px;color:var(--blue-soft);text-transform:uppercase;letter-spacing:.5px;margin-top:2px}
+.sync-btn{margin:14px 14px 0;width:calc(100% - 28px);padding:13px;border-radius:var(--rs);font-size:14px;font-weight:700;font-family:'IBM Plex Sans',sans-serif;cursor:pointer;border:none;background:var(--teal);color:#fff;display:flex;align-items:center;justify-content:center;gap:8px;transition:background .15s}
+.sync-btn:active{background:#1f7a60}
+.sync-section{padding:14px}
+.sync-section h4{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;color:var(--text3);margin-bottom:8px}
+.sync-item{display:flex;align-items:center;gap:10px;background:var(--surface);border:1px solid var(--border);border-radius:var(--rs);padding:10px 12px;margin-bottom:6px}
+.si-ico{width:32px;height:32px;border-radius:8px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.si-ico.pending{background:#fff3d4}.si-ico.synced{background:#d1f5ea}
+.si-ico svg{width:15px;height:15px;fill:none;stroke-width:2;stroke-linecap:round}
+.si-ico.pending svg{stroke:#c07000}.si-ico.synced svg{stroke:#0d6e50}
+.si-info{flex:1;min-width:0}
+.si-name{font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.si-meta{font-size:11px;color:var(--text3);margin-top:1px}
+.si-time{font-size:11px;color:var(--text3);white-space:nowrap;font-family:'IBM Plex Mono',monospace}
+.bottom-nav{position:sticky;bottom:0;background:var(--surface);border-top:1px solid var(--border);display:flex;z-index:50;flex-shrink:0}
+.bottom-nav.hidden{display:none}
+.bnav{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:8px 4px 10px;border:none;background:none;cursor:pointer;font-family:'IBM Plex Sans',sans-serif;color:var(--text3);font-size:9px;font-weight:600;text-transform:uppercase;letter-spacing:.5px;gap:4px;transition:color .15s}
+.bnav.active{color:var(--navy)}
+.bnav-icon{position:relative;width:24px;height:24px;display:flex;align-items:center;justify-content:center}
+.bnav-icon svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.bnav-badge{position:absolute;top:-4px;right:-6px;background:var(--accent);color:#1a2540;font-size:9px;font-weight:800;border-radius:8px;padding:1px 4px;min-width:15px;text-align:center;display:none}
+.bnav-badge.show{display:block}
+.empty{text-align:center;padding:48px 24px;color:var(--text3)}
+.empty-icon{font-size:44px;margin-bottom:12px}
+.empty h3{font-size:15px;font-weight:600;color:var(--text2);margin-bottom:6px}
+.empty p{font-size:13px;line-height:1.5}
+.toast{position:fixed;bottom:90px;left:50%;transform:translateX(-50%) translateY(12px);background:var(--navy);color:#fff;padding:9px 18px;border-radius:24px;font-size:12px;font-weight:600;z-index:200;opacity:0;transition:all .25s;pointer-events:none;white-space:nowrap}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+@keyframes spin{to{transform:rotate(360deg)}}
+.spin{display:inline-block;width:16px;height:16px;border:2px solid rgba(255,255,255,.3);border-top-color:#fff;border-radius:50%;animation:spin .7s linear infinite}
+
+/* Install prompt banner */
+.install-banner{background:var(--accent);padding:10px 16px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0}
+.install-banner.hidden{display:none}
+.install-banner-txt{font-size:12px;font-weight:600;color:#1a2540}
+.install-banner-sub{font-size:11px;color:rgba(26,37,64,.7);margin-top:1px}
+.install-btn{background:var(--navy);color:#fff;border:none;border-radius:7px;padding:8px 14px;font-size:12px;font-weight:700;font-family:'IBM Plex Sans',sans-serif;cursor:pointer;white-space:nowrap;flex-shrink:0}
+.dismiss-btn{background:none;border:none;cursor:pointer;color:rgba(26,37,64,.6);font-size:18px;padding:2px 6px;flex-shrink:0}
+
+/* Step bar inside form header */
+.step-row{display:flex;justify-content:space-between;align-items:center;margin:10px 0 5px}
+.step-lbl{font-size:11px;color:var(--blue-soft);font-weight:500}
+.step-pct{font-size:11px;font-weight:700;color:var(--accent2)}
+.step-track{height:3px;background:rgba(255,255,255,.15);border-radius:2px;overflow:hidden}
+.step-fill{height:100%;background:var(--accent);border-radius:2px;transition:width .5s cubic-bezier(.4,0,.2,1)}
+
+/* portal URL config modal */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:300;display:flex;align-items:center;justify-content:center;padding:20px}
+.modal-overlay.hidden{display:none}
+.modal{background:var(--surface);border-radius:14px;padding:20px;width:100%;max-width:360px}
+.modal h3{font-size:16px;font-weight:700;margin-bottom:6px}
+.modal p{font-size:13px;color:var(--text2);margin-bottom:16px;line-height:1.5}
+.modal input{width:100%;padding:10px 12px;border:1.5px solid var(--border);border-radius:var(--rs);font-size:13px;font-family:'IBM Plex Sans',sans-serif;color:var(--text);outline:none;margin-bottom:12px}
+.modal input:focus{border-color:var(--navy)}
+.modal-btns{display:flex;gap:8px}
+.modal-btns button{flex:1;padding:11px;border-radius:var(--rs);font-size:13px;font-weight:600;font-family:'IBM Plex Sans',sans-serif;cursor:pointer;border:none}
+.modal-cancel{background:var(--bg);color:var(--text2);border:1.5px solid var(--border)!important}
+.modal-save{background:var(--navy);color:#fff}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- STATUS BAR -->
+  <div class="status-bar">
+    <span class="sb-left" id="sbTime">--:--</span>
+    <div class="sb-right">
+      <div class="sb-dot online" id="sbDot"></div>
+      <span class="sb-txt" id="sbTxt">Online</span>
+    </div>
+  </div>
+
+  <!-- INSTALL PROMPT BANNER -->
+  <div class="install-banner hidden" id="installBanner">
+    <div>
+      <div class="install-banner-txt">Install MIC Field Inspector</div>
+      <div class="install-banner-sub">Add to home screen for offline use</div>
+    </div>
+    <button class="install-btn" onclick="doInstall()">Install</button>
+    <button class="dismiss-btn" onclick="dismissInstall()">✕</button>
+  </div>
+
+  <!-- HEADER -->
+  <div class="header" id="mainHeader">
+    <div class="header-row">
+      <div class="header-logo">
+        <svg class="mic-icon" viewBox="0 0 36 36" xmlns="http://www.w3.org/2000/svg">
+          <rect width="36" height="36" rx="8" fill="#253660"/>
+          <path d="M18 4L30 9L30 20C30 26 24 31 18 33C12 31 6 26 6 20L6 9Z" fill="#2e4a7a" stroke="rgba(255,255,255,.12)" stroke-width=".5"/>
+          <rect x="10" y="18" width="16" height="9" rx="1" fill="white" opacity=".9"/>
+          <rect x="12" y="14" width="3" height="5" rx=".5" fill="white" opacity=".9"/>
+          <rect x="16.5" y="14" width="3" height="5" rx=".5" fill="white" opacity=".9"/>
+          <rect x="21" y="14" width="3" height="5" rx=".5" fill="white" opacity=".9"/>
+          <path d="M10 22Q18 28 26 22" stroke="#b8d4f8" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+          <circle cx="18" cy="24" r="2" fill="#b8d4f8"/>
+          <text x="18" y="34" text-anchor="middle" font-size="4.5" font-weight="700" fill="rgba(255,255,255,.85)" font-family="IBM Plex Sans,sans-serif">MIC</text>
+        </svg>
+        <div>
+          <div class="header-name">MIC Field Inspector</div>
+          <div class="header-sub">Ministry of Industry &amp; Commerce</div>
+        </div>
+      </div>
+      <div class="header-btns">
+        <button class="hbtn" onclick="openSettings()" title="Settings">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        </button>
+        <button class="hbtn" onclick="switchScreen('sync')" title="Sync">
+          <svg viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- OFFLINE BANNER -->
+  <div class="offline-banner hidden" id="offlineBanner">
+    <div class="ob-dot"></div>
+    <span id="offlineText">Offline Mode Active — data saved locally, ready to sync.</span>
+  </div>
+
+  <!-- ══ HOME ══ -->
+  <div class="screen active" id="s-home">
+    <div class="today-section">
+      <div class="today-label">Today's Visits</div>
+      <div class="stats-row">
+        <div class="stat-box"><div class="sn" id="hStatTotal">0</div><div class="sl">Total</div></div>
+        <div class="stat-box"><div class="sn" id="hStatDraft">0</div><div class="sl">Drafts</div></div>
+        <div class="stat-box"><div class="sn" id="hStatSynced">0</div><div class="sl">Synced</div></div>
+      </div>
+    </div>
+    <div class="section-head"><h3>Recent Inspections</h3><a href="#" onclick="switchScreen('drafts');return false">View All →</a></div>
+    <div class="visit-list" id="recentList">
+      <div class="empty"><div class="empty-icon">🏭</div><h3>No visits yet</h3><p>Tap the + button to start a new company visit report.</p></div>
+    </div>
+  </div>
+
+  <!-- ══ FORM ══ -->
+  <div class="screen" id="s-form">
+    <div class="form-shell">
+      <div class="form-header">
+        <div class="form-header-row">
+          <button class="back-btn" onclick="saveAndBack()"><svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg></button>
+          <div class="form-header-info">
+            <h2 id="fhCompany">New Inspection</h2>
+            <p id="fhSection">Section 1 of 14</p>
+          </div>
+          <button class="save-btn" onclick="saveVisit()">Save</button>
+        </div>
+        <div class="step-row">
+          <span class="step-lbl" id="stepLabel">Step 1 of 14</span>
+          <span class="step-pct" id="stepPct">7% Complete</span>
+        </div>
+        <div class="step-track"><div class="step-fill" id="stepFill" style="width:7%"></div></div>
+      </div>
+      <div class="section-tabs-bar"><div class="section-tabs" id="secTabs"></div></div>
+      <div class="form-scroll" id="formScroll"></div>
+      <div class="form-footer">
+        <button class="btn-prev2" id="btnPrev" onclick="navigate(-1)"><svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>Prev</button>
+        <button class="btn-cont" id="btnCont" onclick="navigate(1)">Continue <svg viewBox="0 0 24 24"><polyline points="9 6 15 12 9 18"/></svg></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ DRAFTS ══ -->
+  <div class="screen" id="s-drafts">
+    <div style="padding:14px 12px 6px"><div style="font-size:13px;font-weight:600;color:var(--text2)">All Company Visits</div></div>
+    <div style="padding:0 12px" id="allList"><div class="empty"><div class="empty-icon">📋</div><h3>No visits</h3><p>All saved visits appear here.</p></div></div>
+  </div>
+
+  <!-- ══ SYNC ══ -->
+  <div class="screen" id="s-sync">
+    <div class="sync-hero">
+      <div class="today-label">Sync Status</div>
+      <div class="conn-row"><div class="conn-dot on" id="connDot"></div><span id="connTxt">Checking connection…</span></div>
+      <div class="sync-stats">
+        <div class="ss-box"><div class="ss-n" id="ssTotal">0</div><div class="ss-l">Total Visits</div></div>
+        <div class="ss-box"><div class="ss-n" id="ssPending">0</div><div class="ss-l">Pending Sync</div></div>
+      </div>
+    </div>
+    <button class="sync-btn" id="syncAllBtn" onclick="syncAll()">
+      <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" viewBox="0 0 24 24"><path d="M4 12v1a8 8 0 0 0 13.93 5.33M20 12v-1a8 8 0 0 0-13.93-5.33"/><polyline points="20 4 20 9 15 9"/><polyline points="4 20 4 15 9 15"/></svg>
+      Sync All Pending
+    </button>
+    <div class="sync-section">
+      <h4>Pending</h4><div id="pendingItems"><p style="font-size:12px;color:var(--text3);padding:8px 0">No pending items</p></div>
+      <div style="margin-top:14px"></div>
+      <h4>Synced</h4><div id="syncedItems"><p style="font-size:12px;color:var(--text3);padding:8px 0">No synced items yet</p></div>
+    </div>
+    <div style="margin:0 14px;padding:12px;background:var(--surface);border-radius:var(--r);border:1px solid var(--border)">
+      <div style="font-size:11px;color:var(--text3);line-height:1.9">
+        <div><span style="color:var(--text2);font-weight:600">Portal URL:</span> <span id="portalUrlDisplay">Not configured</span></div>
+        <div><span style="color:var(--text2);font-weight:600">Last sync:</span> <span id="lastSync">Never</span></div>
+        <div><span style="color:var(--text2);font-weight:600">App version:</span> 1.0.0 (PWA)</div>
+      </div>
+      <button onclick="openSettings()" style="margin-top:10px;padding:8px 14px;background:var(--bg);border:1.5px solid var(--border);border-radius:var(--rs);font-size:12px;font-weight:600;font-family:'IBM Plex Sans',sans-serif;cursor:pointer;color:var(--text2);width:100%">⚙ Configure Portal URL</button>
+    </div>
+  </div>
+
+  <!-- BOTTOM NAV -->
+  <nav class="bottom-nav" id="bottomNav">
+    <button class="bnav active" id="nav-home" onclick="switchScreen('home')">
+      <div class="bnav-icon"><svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg></div>
+      Inspections
+    </button>
+    <button class="bnav" id="nav-drafts" onclick="switchScreen('drafts')">
+      <div class="bnav-icon"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg></div>
+      Drafts
+    </button>
+    <button class="bnav" id="nav-map" onclick="showToast('Map view — coming soon')">
+      <div class="bnav-icon"><svg viewBox="0 0 24 24"><polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"/><line x1="8" y1="2" x2="8" y2="18"/><line x1="16" y1="6" x2="16" y2="22"/></svg></div>
+      Map
+    </button>
+    <button class="bnav" id="nav-sync" onclick="switchScreen('sync')">
+      <div class="bnav-icon"><svg viewBox="0 0 24 24"><path d="M4 12v1a8 8 0 0 0 13.93 5.33M20 12v-1a8 8 0 0 0-13.93-5.33"/><polyline points="20 4 20 9 15 9"/><polyline points="4 20 4 15 9 15"/></svg><span class="bnav-badge" id="syncBadge">0</span></div>
+      Sync
+    </button>
+  </nav>
+
+  <!-- FAB -->
+  <button class="fab" id="mainFab" onclick="startNewVisit()">
+    <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+  </button>
+</div>
+
+<!-- SETTINGS MODAL -->
+<div class="modal-overlay hidden" id="settingsModal">
+  <div class="modal">
+    <h3>⚙ App Settings</h3>
+    <p>Enter your IT Portal URL so the app knows where to send synced data.</p>
+    <input type="url" id="portalUrlInput" placeholder="https://portal.mic.gov.zw/api">
+    <p style="font-size:11px;color:var(--text3);margin-bottom:12px;margin-top:-8px">Leave blank to use offline-only mode</p>
+    <div class="modal-btns">
+      <button class="modal-cancel" onclick="closeSettings()">Cancel</button>
+      <button class="modal-save" onclick="saveSettings()">Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ══════════════════════════════════════════
+//  PWA — SERVICE WORKER REGISTRATION
+// ══════════════════════════════════════════
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js')
+      .then(reg => console.log('SW registered:', reg.scope))
+      .catch(err => console.log('SW error:', err));
+  });
+}
+
+// ══════════════════════════════════════════
+//  INSTALL PROMPT
+// ══════════════════════════════════════════
+let deferredInstall = null;
+window.addEventListener('beforeinstallprompt', e => {
+  e.preventDefault();
+  deferredInstall = e;
+  if (!localStorage.getItem('mic_install_dismissed')) {
+    document.getElementById('installBanner').classList.remove('hidden');
+  }
+});
+function doInstall() {
+  if (!deferredInstall) return;
+  deferredInstall.prompt();
+  deferredInstall.userChoice.then(r => {
+    if (r.outcome === 'accepted') showToast('MIC app installed ✓');
+    document.getElementById('installBanner').classList.add('hidden');
+    deferredInstall = null;
+  });
+}
+function dismissInstall() {
+  document.getElementById('installBanner').classList.add('hidden');
+  localStorage.setItem('mic_install_dismissed', '1');
+}
+window.addEventListener('appinstalled', () => {
+  document.getElementById('installBanner').classList.add('hidden');
+  showToast('MIC Field Inspector installed ✓');
+});
+
+// ══════════════════════════════════════════
+//  DATA & STATE
+// ══════════════════════════════════════════
+const STORE = 'mic_v2';
+let visits = [];
+let cur = null;
+let curSec = 0;
+const NSEC = 14;
+const SNAMES = ['Company Background','Investment Levels','Employment Levels','Production & Capacity','State of Machinery','Industry 4.0','Market & Turnover','Raw Materials','R&D Initiatives','Skills Requirements','Challenges','Future Plans','Other Information','Recommendations'];
+
+function load(){try{visits=JSON.parse(localStorage.getItem(STORE)||'[]')}catch{visits=[]}}
+function save(){localStorage.setItem(STORE,JSON.stringify(visits));renderStats();renderBadge()}
+
+// ══════════════════════════════════════════
+//  SETTINGS
+// ══════════════════════════════════════════
+function openSettings(){
+  const url=localStorage.getItem('mic_portal_url')||'';
+  document.getElementById('portalUrlInput').value=url;
+  document.getElementById('settingsModal').classList.remove('hidden');
+}
+function closeSettings(){document.getElementById('settingsModal').classList.add('hidden')}
+function saveSettings(){
+  const url=document.getElementById('portalUrlInput').value.trim();
+  localStorage.setItem('mic_portal_url',url);
+  document.getElementById('portalUrlDisplay').textContent=url||'Not configured';
+  closeSettings();
+  showToast('Settings saved ✓');
+}
+
+// ══════════════════════════════════════════
+//  FORM PANELS
+// ══════════════════════════════════════════
+const PANELS=[
+`<div class="sec-card"><div class="sec-card-head"><div class="sc-num">Section 1.0</div><h3>Company Background</h3><p>Legal identity, registration, shareholding, location and value addition</p></div><div class="sec-card-body">
+<div class="f2"><div class="field"><label>Company Name <span class="req">*</span></label><input type="text" data-f="companyName" placeholder="e.g. Apex Industrial Ltd"></div><div class="field"><label>Year Established</label><input type="number" data-f="yearEst" min="1800" max="2099" placeholder="e.g. 1998"></div></div>
+<div class="field"><label>Line of Business <span class="req">*</span></label><select data-f="sector"><option value="">Select sector…</option><option>Manufacturing</option><option>Agro-processing</option><option>Mining</option><option>Textile & Clothing</option><option>Food & Beverages</option><option>Chemicals & Pharmaceuticals</option><option>Metal Fabrication</option><option>Construction Materials</option><option>Electronics & ICT</option><option>Retail & Wholesale</option><option>Services</option><option>Other</option></select></div>
+<div class="field"><label>Shareholding Structure</label><div class="radio-row"><div class="rpill" data-rg="share" data-rv="Local">Local</div><div class="rpill" data-rg="share" data-rv="Foreign">Foreign</div><div class="rpill" data-rg="share" data-rv="Joint Venture">Joint Venture</div><div class="rpill" data-rg="share" data-rv="State-Owned">State-Owned</div></div></div>
+<div class="field"><label>Physical Address</label><textarea data-f="location" placeholder="Street, city, province…"></textarea></div>
+<div class="f2"><div class="field"><label>Contact Person</label><input type="text" data-f="contactPerson" placeholder="Name & title"></div><div class="field"><label>Phone</label><input type="tel" data-f="phone" placeholder="+263…"></div></div>
+<div class="field"><label>Email</label><input type="email" data-f="email" placeholder="info@company.com"></div>
+<div class="field"><label>Org Structure</label><select data-f="orgStructure"><option value="">Select…</option><option>Sole Proprietorship</option><option>Partnership</option><option>Private Limited Company</option><option>Public Limited Company</option><option>Cooperative</option><option>Parastatal</option><option>NGO / Trust</option></select></div>
+<div class="field"><label>Company Significance</label><textarea data-f="significance" placeholder="Strategic importance, exports, employment…"></textarea></div>
+<div class="field"><label>Nature of Value Addition</label><textarea data-f="valueAddition" placeholder="How raw materials are transformed…"></textarea></div>
+</div></div>`,
+
+`<div class="sec-card"><div class="sec-card-head"><div class="sc-num">Section 2.0</div><h3>Investment Levels</h3><p>Total capital & stock invested and any new/recent investments</p></div><div class="sec-card-body">
+<div class="f2"><div class="field"><label>Total Capital Invested (USD)</label><input type="number" data-f="totalCapital" placeholder="0.00"></div><div class="field"><label>Current Stock Value (USD)</label><input type="number" data-f="stockValue" placeholder="0.00"></div></div>
+<div class="field"><label>Recent / New Investments (3 yrs)</label><textarea data-f="recentInvestments" placeholder="New plant, equipment, FDI…"></textarea></div>
+<div class="f2"><div class="field"><label>Investment Value (USD)</label><input type="number" data-f="recentInvVal" placeholder="0.00"></div><div class="field"><label>Year of Investment</label><input type="number" data-f="invYear" min="2000" max="2099" placeholder="e.g. 2023"></div></div>
+<div class="field"><label>Funding Sources</label><div class="chk-list">
+<label class="chk-item"><input type="checkbox" data-f="fundEquity"><span>Own Equity / Retained Earnings</span></label>
+<label class="chk-item"><input type="checkbox" data-f="fundBank"><span>Bank Loan / Credit Facility</span></label>
+<label class="chk-item"><input type="checkbox" data-f="fundFDI"><span>Foreign Direct Investment</span></label>
+<label class="chk-item"><input type="checkbox" data-f="fundGovt"><span>Government Grant / Facility</span></label>
+<label class="chk-item"><input type="checkbox" data-f="fundOther"><span>Other</span></label>
+</div></div>
+<div class="field"><label>Other Funding Details</label><input type="text" data-f="fundOtherDesc" placeholder="Describe…"></div>
+</div></div>`,
+
+`<div class="sec-card"><div class="sec-card-head"><div class="sc-num">Section 3.0</div><h3>Employment Levels</h3><p>Statistics over 3 years — gender, permanent/contract</p></div><div class="sec-card-body">
+<div class="field"><label>Employment — Last 3 Years</label><div class="dtable-wrap"><table class="dtable"><thead><tr><th>Category</th><th id="ey0">Year 1</th><th id="ey1">Year 2</th><th id="ey2">Current</th></tr></thead><tbody>
+<tr><td>Total</td><td><input type="number" data-f="empT_0" placeholder="0"></td><td><input type="number" data-f="empT_1" placeholder="0"></td><td><input type="number" data-f="empT_2" placeholder="0"></td></tr>
+<tr><td>Male</td><td><input type="number" data-f="empM_0" placeholder="0"></td><td><input type="number" data-f="empM_1" placeholder="0"></td><td><input type="number" data-f="empM_2" placeholder="0"></td></tr>
+<tr><td>Female</td><td><input type="number" data-f="empF_0" placeholder="0"></td><td><input type="number" data-f="empF_1" placeholder="0"></td><td><input type="number" data-f="empF_2" placeholder="0"></td></tr>
+<tr><td>Permanent</td><td><input type="number" data-f="empPerm_0" placeholder="0"></td><td><input type="number" data-f="empPerm_1" placeholder="0"></td><td><input type="number" data-f="empPerm_2" placeholder="0"></td></tr>
+<tr><td>Contract</td><td><input type="number" data-f="empCon_0" placeholder="0"></td><td><input type="number" data-f="empCon_1" placeholder="0"></td><td><input type="number" data-f="empCon_2" placeholder="0"></td></tr>
+<tr><td>Mgmt (M)</td><td><input type="number" data-f="empMgM_0" placeholder="0"></td><td><input type="number" data-f="empMgM_1" placeholder="0"></td><td><input type="number" data-f="empMgM_2" placeholder="0"></td></tr>
+<tr><td>Mgmt (F)</td><td><input type="number" data-f="empMgF_0" placeholder="0"></td><td><input type="number" data-f="empMgF_1" placeholder="0"></td><td><input type="number" data-f="empMgF_2" placeholder="0"></td></tr>
+<tr><td>Youth &lt;35</td><td><input type="number" data-f="empYth_0" placeholder="0"></td><td><input type="number" data-f="empYth_1" placeholder="0"></td><td><input type="number" data-f="empYth_2" placeholder="0"></td></tr>
+<tr><td>PWD</td><td><input type="number" data-f="empPwd_0" placeholder="0"></td><td><input type="number" data-f="empPwd_1" placeholder="0"></td><td><input type="number" data-f="empPwd_2" placeholder="0"></td></tr>
+</tbody></table></div></div>
+<div class="field"><label>Remarks on Trends</label><textarea data-f="empRemarks" placeholder="Explain growth, decline, restructuring…"></textarea></div>
+</div></div>`,
+
+`<div class="sec-card"><div class="sec-card-head"><div class="sc-num">Section 4.0</div><h3>Production & Capacity Utilisation</h3><p>Production levels per period and trends for past 3 years</p></div><div class="sec-card-body">
+<div class="f2"><div class="field"><label>Installed Capacity</label><input type="text" data-f="instCap" placeholder="e.g. 500 tonnes/day"></div><div class="field"><label>Current Utilisation (%)</label><input type="number" data-f="capUtil" min="0" max="100" placeholder="%"></div></div>
+<div class="field"><label>Production Output — 3 Years</label><div class="dtable-wrap"><table class="dtable"><thead><tr><th>Period</th><th>Year 1</th><th>Year 2</th><th>Year 3</th></tr></thead><tbody>
+<tr><td>Daily</td><td><input type="text" data-f="pD_0" placeholder="units"></td><td><input type="text" data-f="pD_1" placeholder="units"></td><td><input type="text" data-f="pD_2" placeholder="units"></td></tr>
+<tr><td>Monthly</td><td><input type="text" data-f="pM_0" placeholder="units"></td><td><input type="text" data-f="pM_1" placeholder="units"></td><td><input type="text" data-f="pM_2" placeholder="units"></td></tr>
+<tr><td>Annual</td><td><input type="text" data-f="pA_0" placeholder="units"></td><td><input type="text" data-f="pA_1" placeholder="units"></td><td><input type="text" data-f="pA_2" placeholder="units"></td></tr>
+<tr><td>Util (%)</td><td><input type="number" data-f="pU_0" placeholder="%"></td><td><input type="number" data-f="pU_1" placeholder="%"></td><td><input type="number" data-f="pU_2" placeholder="%"></td></tr>
+</tbody></table></div></div>
+<div class="field"><label>Key Products</label><textarea data-f="keyProducts" placeholder="List main products…"></textarea></div>
+<div class="field"><label>Production Trend Remarks</label><textarea data-f="prodRemarks" placeholder="Explain changes over years…"></textarea></div>
+</div></div>`,
+
+`<div class="sec-card"><div class="sec-card-head"><div class="sc-num">Section 5.0</div><h3>State of Machinery</h3><p>Age, source, ISO certification plans, nature of technology</p></div><div class="sec-card-body">
+<div class="f2"><div class="field"><label>Avg Machine Age (yrs)</label><input type="number" data-f="machAge" placeholder="e.g. 12"></div><div class="field"><label>Overall Condition</label><select data-f="machCond"><option value="">Select…</option><option>Excellent</option><option>Good</option><option>Fair</option><option>Poor</option><option>Critical</option></select></div></div>
+<div class="field"><label>Source of Machinery</label><div class="chk-list">
+<label class="chk-item"><input type="checkbox" data-f="machLocal"><span>Locally Manufactured</span></label>
+<label class="chk-item"><input type="checkbox" data-f="machImportNew"><span>Imported — New</span></label>
+<label class="chk-item"><input type="checkbox" data-f="machImportUsed"><span>Imported — Second-hand</span></label>
+</div></div>
+<div class="field"><label>Country of Origin</label><input type="text" data-f="machOrigin" placeholder="e.g. Germany, China…"></div>
+<div class="field"><label>ISO Certification</label><div class="radio-row"><div class="rpill" data-rg="iso" data-rv="Certified">Certified</div><div class="rpill" data-rg="iso" data-rv="In Progress">In Progress</div><div class="rpill" data-rg="iso" data-rv="Planned">Planned</div><div class="rpill" data-rg="iso" data-rv="N/A">N/A</div></div></div>
+<div class="field"><label>ISO Standard Details</label><input type="text" data-f="isoDetails" placeholder="e.g. ISO 9001:2015"></div>
+<div class="field"><label>Technology Nature</label><textarea data-f="techNature" placeholder="Manual, semi-automated, CNC…"></textarea></div>
+<div class="field"><label>Planned Upgrades</label><textarea data-f="machUpgrades" placeholder="Describe planned replacements…"></textarea></div>
+</div></div>`,
+
+`<div class="sec-card"><div class="sec-card-head"><div class="sc-num">Section 6.0</div><h3>Industry 4.0</h3><p>Plans to adopt AI, robotics, cloud computing, 3D printing</p></div><div class="sec-card-body">
+<div class="field"><label>Technologies Adopted / Planned</label><div class="chk-list">
+<label class="chk-item"><input type="checkbox" data-f="i4AI"><span>Artificial Intelligence (AI)</span></label>
+<label class="chk-item"><input type="checkbox" data-f="i4Rob"><span>Robotics / Automation</span></label>
+<label class="chk-item"><input type="checkbox" data-f="i4Cloud"><span>Cloud Computing</span></label>
+<label class="chk-item"><input type="checkbox" data-f="i4Print"><span>3D Printing / Additive Manufacturing</span></label>
+<label class="chk-item"><input type="checkbox" data-f="i4IoT"><span>Internet of Things (IoT)</span></label>
+<label class="chk-item"><input type="checkbox" data-f="i4Data"><span>Big Data & Analytics</span></label>
+<label class="chk-item"><input type="checkbox" data-f="i4Block"><span>Blockchain</span></label>
+<label class="chk-item"><input type="checkbox" data-f="i4ERP"><span>ERP / Digital Management Systems</span></label>
+</div></div>
+<div class="field"><label>Readiness Level</label><select data-f="i4Ready"><option value="">Select…</option><option>Not aware</option><option>Aware but not implementing</option><option>Planning to implement</option><option>Partially implemented</option><option>Fully implemented</option></select></div>
+<div class="field"><label>Adoption Plans & Remarks</label><textarea data-f="i4Plans" placeholder="Plans, timelines, barriers…"></textarea></div>
+<div class="field"><label>Budget for Industry 4.0 (USD)</label><input type="number" data-f="i4Budget" placeholder="0.00"></div>
+</div></div>`,
+
+`<div class="sec-card"><div class="sec-card-head"><div class="sc-num">Section 7.0</div><h3>Market Share & Turnover</h3><p>Market share, competitors, clients, exports, annual turnover</p></div><div class="sec-card-body">
+<div class="f2"><div class="field"><label>Market Share (%)</label><input type="number" data-f="mktShare" min="0" max="100" placeholder="%"></div><div class="field"><label>Annual Turnover (USD)</label><input type="number" data-f="turnover" placeholder="0.00"></div></div>
+<div class="field"><label>Market Reach</label><div class="chk-list">
+<label class="chk-item"><input type="checkbox" data-f="mktLocal"><span>Local / Domestic</span></label>
+<label class="chk-item"><input type="checkbox" data-f="mktSADC"><span>Regional (SADC / COMESA)</span></label>
+<label class="chk-item"><input type="checkbox" data-f="mktAfrica"><span>Africa (outside region)</span></label>
+<label class="chk-item"><input type="checkbox" data-f="mktIntl"><span>International / Global</span></label>
+</div></div>
+<div class="f2"><div class="field"><label>% Local Revenue</label><input type="number" data-f="revLocal" min="0" max="100" placeholder="%"></div><div class="field"><label>% Export Revenue</label><input type="number" data-f="revExport" min="0" max="100" placeholder="%"></div></div>
+<div class="field"><label>Export Destinations</label><input type="text" data-f="exportDest" placeholder="e.g. South Africa, Zambia…"></div>
+<div class="field"><label>Main Competitors</label><textarea data-f="competitors" placeholder="Key competitors in sector…"></textarea></div>
+<div class="field"><label>Key Clients / Customers</label><textarea data-f="clients" placeholder="Major accounts, customer types…"></textarea></div>
+<div class="field"><label>Marketing Strategy</label><textarea data-f="mktStrategy" placeholder="B2B, retail, tenders, distributors…"></textarea></div>
+<div class="field"><label>Product Specifications</label><textarea data-f="productSpec" placeholder="Main products, grades, packaging…"></textarea></div>
+<div class="field"><label>Number of Branches</label><input type="number" data-f="branches" min="1" placeholder="e.g. 3"></div>
+</div></div>`,
+
+`<div class="sec-card"><div class="sec-card-head"><div class="sc-num">Section 8.0</div><h3>Raw Materials</h3><p>Materials used and their sources — imported vs locally sourced</p></div><div class="sec-card-body">
+<div class="field"><label>Primary Raw Materials</label><textarea data-f="rawMats" placeholder="List all key raw materials / inputs…"></textarea></div>
+<div class="field"><label>Sourcing</label><div class="chk-list">
+<label class="chk-item"><input type="checkbox" data-f="rmLocal"><span>Locally Sourced (Zimbabwe)</span></label>
+<label class="chk-item"><input type="checkbox" data-f="rmRegional"><span>Regional (SADC / COMESA)</span></label>
+<label class="chk-item"><input type="checkbox" data-f="rmImported"><span>Imported (outside Africa)</span></label>
+</div></div>
+<div class="f2"><div class="field"><label>% Local Materials</label><input type="number" data-f="rmLocalPct" min="0" max="100" placeholder="%"></div><div class="field"><label>% Imported Materials</label><input type="number" data-f="rmImportPct" min="0" max="100" placeholder="%"></div></div>
+<div class="field"><label>Key Suppliers</label><textarea data-f="suppliers" placeholder="Primary suppliers and countries…"></textarea></div>
+<div class="field"><label>Raw Material Challenges</label><textarea data-f="rmChallenges" placeholder="Availability, cost, quality, forex…"></textarea></div>
+</div></div>`,
+
+`<div class="sec-card"><div class="sec-card-head"><div class="sc-num">Section 9.0</div><h3>Research & Development</h3><p>Initiatives to improve operations, products and processes</p></div><div class="sec-card-body">
+<div class="field"><label>Dedicated R&D Function?</label><div class="radio-row"><div class="rpill" data-rg="rd" data-rv="Yes">Yes</div><div class="rpill" data-rg="rd" data-rv="No">No</div><div class="rpill" data-rg="rd" data-rv="Planned">Planned</div></div></div>
+<div class="field"><label>R&D Initiatives Undertaken</label><textarea data-f="rdInit" placeholder="New products, process improvements, collaborations…"></textarea></div>
+<div class="field"><label>R&D Budget (% of Revenue)</label><input type="number" data-f="rdBudget" min="0" max="100" step="0.1" placeholder="%"></div>
+<div class="field"><label>Collaborations / Partnerships</label><textarea data-f="rdCollab" placeholder="Universities, research institutions…"></textarea></div>
+<div class="field"><label>Intellectual Property</label><textarea data-f="rdIP" placeholder="Describe any patents, trademarks…"></textarea></div>
+</div></div>`,
+
+`<div class="sec-card"><div class="sec-card-head"><div class="sc-num">Section 10.0</div><h3>Skills & Employment Requirements</h3><p>Skills needed — available vs. missing in the organisation</p></div><div class="sec-card-body">
+<div class="field"><label>Critical Skills Needed</label><textarea data-f="skillsNeeded" placeholder="Technical, managerial, digital skills…"></textarea></div>
+<div class="field"><label>Skills Availability</label><div class="chk-list">
+<label class="chk-item"><input type="checkbox" data-f="skAvail"><span>Skills available in Zimbabwe</span></label>
+<label class="chk-item"><input type="checkbox" data-f="skShort"><span>Skills shortages exist</span></label>
+<label class="chk-item"><input type="checkbox" data-f="skBrain"><span>Brain drain is a challenge</span></label>
+<label class="chk-item"><input type="checkbox" data-f="skImport"><span>Must import skilled personnel</span></label>
+</div></div>
+<div class="field"><label>Training Programs</label><textarea data-f="training" placeholder="In-house training, apprenticeships, TVET…"></textarea></div>
+<div class="field"><label>Skills Gap Description</label><textarea data-f="skillsGap" placeholder="Missing skills and their operational impact…"></textarea></div>
+<div class="field"><label>Institution Engagement</label><textarea data-f="instEngage" placeholder="Polytechnics, universities, ZIMDEF…"></textarea></div>
+</div></div>`,
+
+`<div class="sec-card"><div class="sec-card-head"><div class="sc-num">Section 11.0</div><h3>Challenges</h3><p>Internal & external challenges and proposed interventions</p></div><div class="sec-card-body">
+<div class="field"><label>Internal Challenges</label><div class="chk-list">
+<label class="chk-item"><input type="checkbox" data-f="ciCapital"><span>Working Capital / Cash Flow</span></label>
+<label class="chk-item"><input type="checkbox" data-f="ciMach"><span>Obsolete Machinery</span></label>
+<label class="chk-item"><input type="checkbox" data-f="ciSkills"><span>Skills Shortage</span></label>
+<label class="chk-item"><input type="checkbox" data-f="ciMgmt"><span>Management Capacity</span></label>
+<label class="chk-item"><input type="checkbox" data-f="ciProd"><span>Low Productivity</span></label>
+</div></div>
+<div class="field"><label>External Challenges</label><div class="chk-list">
+<label class="chk-item"><input type="checkbox" data-f="ceForex"><span>Foreign Currency Shortage</span></label>
+<label class="chk-item"><input type="checkbox" data-f="cePower"><span>Power / Energy Supply</span></label>
+<label class="chk-item"><input type="checkbox" data-f="ceRaw"><span>Raw Material Availability / Cost</span></label>
+<label class="chk-item"><input type="checkbox" data-f="ceImport"><span>Competition from Imports</span></label>
+<label class="chk-item"><input type="checkbox" data-f="ceReg"><span>Regulatory / Policy Constraints</span></label>
+<label class="chk-item"><input type="checkbox" data-f="ceInfra"><span>Infrastructure (roads, water, telecoms)</span></label>
+<label class="chk-item"><input type="checkbox" data-f="ceTax"><span>Taxation / Levies</span></label>
+<label class="chk-item"><input type="checkbox" data-f="ceMkt"><span>Market Access / Demand</span></label>
+</div></div>
+<div class="field"><label>Challenge Description</label><textarea data-f="chalDetail" placeholder="Elaborate on the most critical challenges…"></textarea></div>
+<div class="field"><label>Proposed Government Interventions</label><textarea data-f="chalIntervention" placeholder="Specific support requested from MIC / Government…"></textarea></div>
+</div></div>`,
+
+`<div class="sec-card"><div class="sec-card-head"><div class="sc-num">Section 12.0</div><h3>Future Plans</h3><p>Expansion possibilities and future investment intentions</p></div><div class="sec-card-body">
+<div class="field"><label>Expansion Plans</label><div class="radio-row"><div class="rpill" data-rg="expand" data-rv="Short Term (1–2 yrs)">Short Term</div><div class="rpill" data-rg="expand" data-rv="Medium Term (3–5 yrs)">Medium Term</div><div class="rpill" data-rg="expand" data-rv="No Plans">No Plans</div></div></div>
+<div class="field"><label>Expansion Description</label><textarea data-f="expDesc" placeholder="New product lines, markets, capacity, sites…"></textarea></div>
+<div class="field"><label>Planned Future Investments</label><textarea data-f="futureInv" placeholder="Equipment, infrastructure, human capital…"></textarea></div>
+<div class="f2"><div class="field"><label>Estimated Investment (USD)</label><input type="number" data-f="futureInvVal" placeholder="0.00"></div><div class="field"><label>Projected Jobs</label><input type="number" data-f="futureJobs" min="0" placeholder="0"></div></div>
+<div class="field"><label>Support Required</label><textarea data-f="expSupport" placeholder="Financing, land, policy support, incentives…"></textarea></div>
+</div></div>`,
+
+`<div class="sec-card"><div class="sec-card-head"><div class="sc-num">Section 13.0</div><h3>Any Other Relevant Information</h3><p>Additional information not captured in previous sections</p></div><div class="sec-card-body">
+<div class="field"><label>Environmental & Sustainability Practices</label><textarea data-f="enviro" placeholder="Waste management, energy efficiency, green initiatives…"></textarea></div>
+<div class="field"><label>Corporate Social Responsibility</label><textarea data-f="csr" placeholder="Community programmes, donations…"></textarea></div>
+<div class="field"><label>Awards / Recognition</label><textarea data-f="awards" placeholder="Industry awards, certifications…"></textarea></div>
+<div class="field"><label>Government / MIC Support Previously Received</label><textarea data-f="govtSupport" placeholder="Prior assistance, incentives, interventions…"></textarea></div>
+<div class="field"><label>Any Other Relevant Information</label><textarea data-f="otherInfo" placeholder="Anything else the Ministry should know…"></textarea></div>
+</div></div>`,
+
+`<div class="sec-card"><div class="sec-card-head"><div class="sc-num">Section 14.0</div><h3>Recommendations</h3><p>What can be done for the company to prosper — proposed interventions</p></div><div class="sec-card-body">
+<div class="field"><label>Company's Recommendations to Government</label><textarea data-f="recCompany" placeholder="What does the company recommend for its growth?" style="min-height:90px"></textarea></div>
+<div class="field"><label>Proposed Policy Interventions (MIC)</label><textarea data-f="recPolicy" placeholder="Tariff adjustments, incentives, economic zones…" style="min-height:90px"></textarea></div>
+<div class="field"><label>Sector-Wide Recommendations</label><textarea data-f="recSector" placeholder="Industry-wide issues needing government action…" style="min-height:90px"></textarea></div>
+<div style="margin:12px 0 8px;border-top:1px solid var(--border);padding-top:12px"><div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;color:var(--text3);margin-bottom:10px">Visit Details</div></div>
+<div class="f2"><div class="field"><label>Date of Visit <span class="req">*</span></label><input type="date" data-f="visitDate"></div><div class="field"><label>Officer Name <span class="req">*</span></label><input type="text" data-f="officerName" placeholder="MIC officer"></div></div>
+<div class="f2"><div class="field"><label>Designation</label><input type="text" data-f="officerDesig" placeholder="Title / position"></div><div class="field"><label>Province</label><select data-f="province"><option value="">Select…</option><option>Harare</option><option>Bulawayo</option><option>Manicaland</option><option>Mashonaland Central</option><option>Mashonaland East</option><option>Mashonaland West</option><option>Masvingo</option><option>Matabeleland North</option><option>Matabeleland South</option><option>Midlands</option></select></div></div>
+<div class="field"><label>Company Representative</label><input type="text" data-f="companyRep" placeholder="Name and designation"></div>
+</div></div>`
+];
+
+// ══════════════════════════════════════════
+//  VISIT MANAGEMENT
+// ══════════════════════════════════════════
+function startNewVisit(){
+  const now=new Date();
+  cur={id:'v'+Date.now(),createdAt:now.toISOString(),updatedAt:now.toISOString(),status:'draft',synced:false,data:{visitDate:now.toISOString().split('T')[0]}};
+  curSec=0;openForm();
+}
+function openVisit(id){
+  const v=visits.find(x=>x.id===id);
+  if(!v)return;
+  cur=JSON.parse(JSON.stringify(v));curSec=0;openForm();
+}
+function saveVisit(){
+  if(!cur)return;
+  cur.updatedAt=new Date().toISOString();
+  const i=visits.findIndex(x=>x.id===cur.id);
+  if(i>=0)visits[i]=JSON.parse(JSON.stringify(cur));
+  else visits.unshift(JSON.parse(JSON.stringify(cur)));
+  save();renderAll();showToast('Saved locally ✓');
+}
+function saveAndBack(){saveVisit();switchScreen('home');}
+function delVisit(id,e){
+  e.stopPropagation();
+  if(!confirm('Delete this visit? This cannot be undone.'))return;
+  visits=visits.filter(v=>v.id!==id);save();renderAll();showToast('Deleted');
+}
+
+// ══════════════════════════════════════════
+//  FORM LOGIC
+// ══════════════════════════════════════════
+function openForm(){
+  buildTabs();renderPanel();
+  document.getElementById('bottomNav').classList.add('hidden');
+  document.getElementById('mainFab').style.display='none';
+  document.getElementById('mainHeader').style.display='none';
+  document.getElementById('offlineBanner').style.display='none';
+  switchScreen('form');
+}
+function buildTabs(){
+  document.getElementById('secTabs').innerHTML=SNAMES.map((n,i)=>
+    `<div class="stab ${i===curSec?'active':''} ${cur&&cur.data&&Object.keys(cur.data).length>1?'done':''}" id="stab-${i}" onclick="jumpSec(${i})">${i+1}. ${n}</div>`
+  ).join('');
+}
+function jumpSec(i){collectFields();curSec=i;renderPanel();const t=document.getElementById('stab-'+i);if(t)t.scrollIntoView({behavior:'smooth',block:'nearest',inline:'center'});document.getElementById('formScroll').scrollTop=0;}
+function renderPanel(){
+  document.getElementById('formScroll').innerHTML=PANELS[curSec]||'';
+  initRadios();populateFields();buildTabs();updateFormHeader();updateStepBar();updateNavBtns();
+  document.getElementById('formScroll').querySelectorAll('[data-f]').forEach(el=>{
+    el.addEventListener('change',collectFields);el.addEventListener('input',collectFields);
+  });
+  setYears();
+}
+function initRadios(){
+  document.querySelectorAll('.rpill').forEach(p=>{
+    p.onclick=function(){
+      document.querySelectorAll('.rpill[data-rg="'+this.dataset.rg+'"]').forEach(x=>x.classList.remove('sel'));
+      this.classList.add('sel');
+      if(!cur.data)cur.data={};
+      cur.data['rg_'+this.dataset.rg]=this.dataset.rv;
+    };
+  });
+}
+function populateFields(){
+  if(!cur||!cur.data)return;
+  const d=cur.data;
+  document.querySelectorAll('[data-f]').forEach(el=>{
+    const v=d[el.dataset.f];
+    if(v===undefined||v===null)return;
+    if(el.type==='checkbox')el.checked=!!v;else el.value=v;
+  });
+  document.querySelectorAll('.rpill').forEach(p=>{
+    if(d['rg_'+p.dataset.rg]===p.dataset.rv)p.classList.add('sel');
+  });
+}
+function collectFields(){
+  if(!cur)return;if(!cur.data)cur.data={};
+  document.querySelectorAll('[data-f]').forEach(el=>{
+    cur.data[el.dataset.f]=el.type==='checkbox'?el.checked:el.value;
+  });
+}
+function navigate(dir){
+  collectFields();
+  const next=curSec+dir;
+  if(next<0||next>=NSEC)return;
+  curSec=next;renderPanel();
+  document.getElementById('formScroll').scrollTop=0;
+}
+function updateFormHeader(){
+  const name=(cur&&cur.data&&cur.data.companyName)||'New Inspection';
+  document.getElementById('fhCompany').textContent=name;
+  document.getElementById('fhSection').textContent=`Section ${curSec+1} of ${NSEC} · ${SNAMES[curSec]}`;
+}
+function updateStepBar(){
+  const pct=Math.round(((curSec+1)/NSEC)*100);
+  document.getElementById('stepLabel').textContent=`Step ${curSec+1} of ${NSEC}`;
+  document.getElementById('stepPct').textContent=pct+'% Complete';
+  document.getElementById('stepFill').style.width=pct+'%';
+}
+function updateNavBtns(){
+  const pp=document.getElementById('btnPrev'),pc=document.getElementById('btnCont');
+  pp.style.display=curSec===0?'none':'flex';
+  if(curSec===NSEC-1){
+    pc.innerHTML='<svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg> Complete Visit';
+    pc.classList.add('final');pc.onclick=completeVisit;
+  } else {
+    pc.innerHTML='Continue <svg viewBox="0 0 24 24"><polyline points="9 6 15 12 9 18"/></svg>';
+    pc.classList.remove('final');pc.onclick=()=>navigate(1);
+  }
+}
+function completeVisit(){
+  collectFields();
+  if(!cur.data||!cur.data.companyName){showToast('⚠ Enter company name first');jumpSec(0);return;}
+  cur.status='complete';saveVisit();
+  showToast('Visit completed ✓');
+  switchScreen('home');
+  document.getElementById('bottomNav').classList.remove('hidden');
+  document.getElementById('mainFab').style.display='';
+  document.getElementById('mainHeader').style.display='';
+  updateOnline();
+}
+
+// ══════════════════════════════════════════
+//  SCREEN MANAGEMENT
+// ══════════════════════════════════════════
+function switchScreen(name){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById('s-'+name).classList.add('active');
+  document.querySelectorAll('.bnav').forEach(b=>b.classList.remove('active'));
+  const nb=document.getElementById('nav-'+name);if(nb)nb.classList.add('active');
+  if(name!=='form'){
+    document.getElementById('bottomNav').classList.remove('hidden');
+    document.getElementById('mainFab').style.display='';
+    document.getElementById('mainHeader').style.display='';
+    updateOnline();
+  }
+  if(name==='sync')renderSyncScreen();
+  if(name==='drafts')renderAll();
+}
+
+// ══════════════════════════════════════════
+//  RENDER
+// ══════════════════════════════════════════
+function statusBadge(v){
+  if(v.synced)return'<span class="badge badge-synced">Synced</span>';
+  if(v.status==='complete')return'<span class="badge badge-progress">Complete</span>';
+  return'<span class="badge badge-draft">Draft</span>';
+}
+function renderVisitCard(v){
+  const name=(v.data&&v.data.companyName)||'Unnamed Company';
+  const sec=(v.data&&v.data.sector)||'Sector not set';
+  const date=v.updatedAt?new Date(v.updatedAt).toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'}):'';
+  const pct=Math.round(((v.lastSec||0)+1)/NSEC*100);
+  return`<div class="vcard" onclick="openVisit('${v.id}')"><div class="vcard-body">
+<div class="vcard-top"><div><div class="vcard-name">${name}</div><div class="vcard-loc"><svg viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>${sec}</div></div>${statusBadge(v)}</div>
+<div class="vcard-meta"><span><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>${date}</span><span>${v.status==='complete'?'✓ Complete':'In progress'}</span></div>
+<div class="vcard-progress"><div class="vcard-progress-fill" style="width:${pct}%"></div></div>
+</div></div>`;
+}
+function renderAll(){
+  const r=document.getElementById('recentList'),a=document.getElementById('allList');
+  if(!visits.length){
+    r.innerHTML='<div class="empty"><div class="empty-icon">🏭</div><h3>No visits yet</h3><p>Tap + to start a new company visit report.</p></div>';
+    a.innerHTML='<div class="empty"><div class="empty-icon">📋</div><h3>No visits</h3><p>All saved visits appear here.</p></div>';
+    return;
+  }
+  r.innerHTML=visits.slice(0,5).map(renderVisitCard).join('');
+  a.innerHTML=visits.map(v=>`<div style="position:relative">${renderVisitCard(v)}<button onclick="delVisit('${v.id}',event)" style="position:absolute;top:10px;right:10px;background:none;border:none;cursor:pointer;padding:6px;color:var(--text3);z-index:2;font-size:16px">🗑</button></div>`).join('');
+}
+function renderStats(){
+  document.getElementById('hStatTotal').textContent=visits.length;
+  document.getElementById('hStatDraft').textContent=visits.filter(v=>v.status==='draft').length;
+  document.getElementById('hStatSynced').textContent=visits.filter(v=>v.synced).length;
+}
+function renderBadge(){
+  const n=visits.filter(v=>!v.synced).length;
+  const b=document.getElementById('syncBadge');
+  b.textContent=n;b.classList.toggle('show',n>0);
+}
+
+// ══════════════════════════════════════════
+//  SYNC
+// ══════════════════════════════════════════
+let online=navigator.onLine;
+function updateOnline(){
+  online=navigator.onLine;
+  const offBanner=document.getElementById('offlineBanner');
+  const sbDot=document.getElementById('sbDot'),sbTxt=document.getElementById('sbTxt');
+  const connDot=document.getElementById('connDot'),connTxt=document.getElementById('connTxt');
+  if(online){
+    offBanner.classList.add('hidden');
+    sbDot.className='sb-dot online';sbTxt.textContent='Online';
+    if(connDot){connDot.className='conn-dot on';connTxt.textContent='Connected to network';}
+  } else {
+    offBanner.classList.remove('hidden');
+    document.getElementById('offlineText').textContent='Offline Mode — '+visits.filter(v=>!v.synced).length+' visit(s) ready to sync.';
+    sbDot.className='sb-dot offline';sbTxt.textContent='Offline';
+    if(connDot){connDot.className='conn-dot off';connTxt.textContent='No internet connection';}
+  }
+}
+async function syncAll(){
+  if(!online){showToast('No internet connection');return;}
+  const pending=visits.filter(v=>!v.synced);
+  if(!pending.length){showToast('Nothing to sync ✓');return;}
+  const portalUrl=localStorage.getItem('mic_portal_url');
+  if(!portalUrl){showToast('⚠ Set portal URL in Settings first');openSettings();return;}
+  const btn=document.getElementById('syncAllBtn');
+  btn.innerHTML='<div class="spin"></div> Syncing '+pending.length+' visit(s)…';
+  btn.disabled=true;
+  let synced=0,failed=0;
+  for(const v of pending){
+    try{
+      const res=await fetch(portalUrl+'/visits',{
+        method:'POST',
+        headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({id:v.id,data:v.data,createdAt:v.createdAt,updatedAt:v.updatedAt})
+      });
+      if(res.ok){
+        const i=visits.findIndex(x=>x.id===v.id);
+        if(i>=0){visits[i].synced=true;visits[i].syncedAt=new Date().toISOString();}
+        synced++;
+      } else { failed++; }
+    } catch(e){
+      // Offline or server down — mark for retry
+      failed++;
+    }
+  }
+  localStorage.setItem('mic_lastSync',new Date().toISOString());
+  btn.innerHTML='<svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" viewBox="0 0 24 24"><path d="M4 12v1a8 8 0 0 0 13.93 5.33M20 12v-1a8 8 0 0 0-13.93-5.33"/><polyline points="20 4 20 9 15 9"/><polyline points="4 20 4 15 9 15"/></svg>Sync All Pending';
+  btn.disabled=false;
+  save();renderSyncScreen();
+  if(synced>0&&failed===0)showToast('✓ '+synced+' visit(s) synced to portal');
+  else if(failed>0)showToast('⚠ '+synced+' synced, '+failed+' failed — retry later');
+}
+function renderSyncScreen(){
+  const pending=visits.filter(v=>!v.synced);
+  const synced=visits.filter(v=>v.synced);
+  document.getElementById('ssTotal').textContent=visits.length;
+  document.getElementById('ssPending').textContent=pending.length;
+  const pi=document.getElementById('pendingItems');
+  pi.innerHTML=pending.length?pending.map(v=>`<div class="sync-item"><div class="si-ico pending"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg></div><div class="si-info"><div class="si-name">${(v.data&&v.data.companyName)||'Unnamed'}</div><div class="si-meta">${v.status} · ${new Date(v.updatedAt).toLocaleDateString('en-GB')}</div></div></div>`).join(''):'<p style="font-size:12px;color:var(--text3);padding:8px 0">No pending items</p>';
+  const si=document.getElementById('syncedItems');
+  si.innerHTML=synced.length?synced.map(v=>`<div class="sync-item"><div class="si-ico synced"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div><div class="si-info"><div class="si-name">${(v.data&&v.data.companyName)||'Unnamed'}</div><div class="si-meta">Synced ${new Date(v.syncedAt).toLocaleDateString('en-GB')}</div></div></div>`).join(''):'<p style="font-size:12px;color:var(--text3);padding:8px 0">No synced items yet</p>';
+  const ls=localStorage.getItem('mic_lastSync');
+  document.getElementById('lastSync').textContent=ls?new Date(ls).toLocaleString('en-GB'):'Never';
+  const pu=localStorage.getItem('mic_portal_url')||'Not configured';
+  document.getElementById('portalUrlDisplay').textContent=pu;
+  updateOnline();
+}
+
+// ══════════════════════════════════════════
+//  TOAST & CLOCK
+// ══════════════════════════════════════════
+let toastT;
+function showToast(m){const t=document.getElementById('toast');t.textContent=m;t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),2600);}
+function updateClock(){const n=new Date();document.getElementById('sbTime').textContent=n.getHours().toString().padStart(2,'0')+':'+n.getMinutes().toString().padStart(2,'0');}
+function setYears(){const y=new Date().getFullYear();['ey0','ey1','ey2'].forEach((id,i)=>{const el=document.getElementById(id);if(el)el.textContent=i<2?(y-2+i)+'':y+' (Now)';});}
+
+// ══════════════════════════════════════════
+//  INIT
+// ══════════════════════════════════════════
+window.addEventListener('online',updateOnline);
+window.addEventListener('offline',updateOnline);
+load();updateOnline();renderStats();renderBadge();renderAll();
+updateClock();setInterval(updateClock,30000);
+</script>
+</body>
+</html>
