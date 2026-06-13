@@ -190,10 +190,56 @@ body{font-family:'IBM Plex Sans',sans-serif;color:var(--text);font-size:14px;lin
 .install-banner.hidden{display:none}
 .install-btn{background:var(--navy);color:#fff;border:none;border-radius:7px;padding:8px 14px;font-size:12px;font-weight:700;font-family:'IBM Plex Sans',sans-serif;cursor:pointer;white-space:nowrap;flex-shrink:0}
 .dismiss-btn{background:none;border:none;cursor:pointer;color:rgba(26,37,64,.6);font-size:18px;padding:2px 6px;flex-shrink:0}
+/* LOGIN SCREEN */
+.login-wrap{min-height:100vh;display:flex;align-items:center;justify-content:center;background:var(--navy);padding:24px}
+.login-card{background:var(--surface);border-radius:16px;padding:32px 24px;width:100%;max-width:340px;box-shadow:0 12px 40px rgba(0,0,0,.25)}
+.login-logo{display:flex;flex-direction:column;align-items:center;text-align:center;margin-bottom:24px}
+.login-logo svg{width:52px;height:52px;margin-bottom:12px}
+.login-logo h1{font-size:17px;font-weight:700;color:var(--text)}
+.login-logo p{font-size:12px;color:var(--text3);margin-top:2px}
+.login-field{margin-bottom:14px}
+.login-field label{display:block;font-size:12px;font-weight:600;color:var(--text2);margin-bottom:6px}
+.login-field input{width:100%;padding:11px 12px;border:1.5px solid var(--border);border-radius:8px;font-size:14px;font-family:'IBM Plex Sans',sans-serif;color:var(--text);outline:none;transition:border-color .15s}
+.login-field input:focus{border-color:var(--navy)}
+.login-btn{width:100%;padding:12px;border-radius:8px;font-size:14px;font-weight:700;font-family:'IBM Plex Sans',sans-serif;cursor:pointer;border:none;background:var(--navy);color:#fff;margin-top:6px;transition:background .15s}
+.login-btn:disabled{opacity:.6;cursor:not-allowed}
+.login-error{background:#fdecea;color:#b03020;border:1px solid #f5c6c0;border-radius:8px;padding:10px 12px;font-size:12px;margin-bottom:14px;display:none}
+.login-error.show{display:block}
 </style>
 </head>
 <body>
-<div class="app">
+
+<!-- LOGIN SCREEN -->
+<div class="login-wrap" id="loginScreen">
+  <div class="login-card">
+    <div class="login-logo">
+      <svg viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg">
+        <rect width="32" height="32" rx="7" fill="#253660"/>
+        <path d="M16 3L27 7.5L27 17C27 22 22 26.5 16 28.5C10 26.5 5 22 5 17L5 7.5Z" fill="#2e4a7a" stroke="rgba(255,255,255,.1)" stroke-width=".5"/>
+        <rect x="9" y="16" width="14" height="8" rx="1" fill="white" opacity=".9"/>
+        <rect x="10.5" y="12.5" width="2.5" height="4" rx=".5" fill="white" opacity=".9"/>
+        <rect x="14.8" y="12.5" width="2.5" height="4" rx=".5" fill="white" opacity=".9"/>
+        <rect x="19" y="12.5" width="2.5" height="4" rx=".5" fill="white" opacity=".9"/>
+        <path d="M9 19.5Q16 24.5 23 19.5" stroke="#b8d4f8" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+        <circle cx="16" cy="21" r="1.5" fill="#b8d4f8"/>
+      </svg>
+      <h1>MIC Field Inspector</h1>
+      <p>Sign in to continue</p>
+    </div>
+    <div class="login-error" id="loginError"></div>
+    <div class="login-field">
+      <label>Email</label>
+      <input type="email" id="loginEmail" placeholder="you@mic.gov.zw" autocomplete="username">
+    </div>
+    <div class="login-field">
+      <label>Password</label>
+      <input type="password" id="loginPassword" placeholder="••••••••" autocomplete="current-password">
+    </div>
+    <button class="login-btn" id="loginBtn" onclick="doLogin()">Sign In</button>
+  </div>
+</div>
+
+<div class="app" id="appRoot" style="display:none">
 
 <div class="status-bar">
   <span class="sb-left" id="sbTime">--:--</span>
@@ -234,6 +280,9 @@ body{font-family:'IBM Plex Sans',sans-serif;color:var(--text);font-size:14px;lin
     <div class="header-btns">
       <button class="hbtn" onclick="switchScreen('sync')">
         <svg viewBox="0 0 24 24"><path d="M4 12v1a8 8 0 0 0 13.93 5.33M20 12v-1a8 8 0 0 0-13.93-5.33"/><polyline points="20 4 20 9 15 9"/><polyline points="4 20 4 15 9 15"/></svg>
+      </button>
+      <button class="hbtn" onclick="doLogout()" title="Sign out">
+        <svg viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
       </button>
     </div>
   </div>
@@ -359,27 +408,91 @@ body{font-family:'IBM Plex Sans',sans-serif;color:var(--text);font-size:14px;lin
 const SB_URL = 'https://lpcjasjppzsutmcelrws.supabase.co';
 const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImxwY2phc2pwcHpzdXRtY2VscndzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODEwNjE1MDEsImV4cCI6MjA5NjYzNzUwMX0.jsji3FrNT5cgt0NOVTTOre-lhh8T4lH-6kIPtJ10_7I';
 
+// ══════════════════════════════════
+//  AUTH
+// ══════════════════════════════════
+let session = null;
+function getStoredSession() { try { return JSON.parse(localStorage.getItem('mic_app_session')); } catch { return null; } }
+function storeSession(s) { localStorage.setItem('mic_app_session', JSON.stringify(s)); }
+function clearSession() { localStorage.removeItem('mic_app_session'); }
+
+async function doLogin() {
+  const email = document.getElementById('loginEmail').value.trim();
+  const password = document.getElementById('loginPassword').value;
+  const errBox = document.getElementById('loginError');
+  const btn = document.getElementById('loginBtn');
+  errBox.classList.remove('show');
+  if (!email || !password) { errBox.textContent = 'Enter email and password'; errBox.classList.add('show'); return; }
+  btn.disabled = true; btn.textContent = 'Signing in…';
+  try {
+    const res = await fetch(`${SB_URL}/auth/v1/token?grant_type=password`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'apikey': SB_KEY },
+      body: JSON.stringify({ email, password })
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error_description || data.msg || 'Invalid email or password');
+    session = data;
+    storeSession(data);
+    showApp();
+  } catch (e) {
+    errBox.textContent = e.message;
+    errBox.classList.add('show');
+  } finally {
+    btn.disabled = false; btn.textContent = 'Sign In';
+  }
+}
+
+function showApp() {
+  document.getElementById('loginScreen').style.display = 'none';
+  document.getElementById('appRoot').style.display = 'flex';
+  load(); updateOnline(); renderStats(); renderBadge(); renderAll();
+  updateClock();
+}
+
+function checkAuth() {
+  const s = getStoredSession();
+  if (s && s.access_token) { session = s; return true; }
+  return false;
+}
+
+function doLogout() {
+  if (!confirm('Sign out? Any unsynced visits will remain saved on this device.')) return;
+  clearSession(); session = null;
+  document.getElementById('appRoot').style.display = 'none';
+  document.getElementById('loginScreen').style.display = 'flex';
+  document.getElementById('loginEmail').value = '';
+  document.getElementById('loginPassword').value = '';
+}
+
+document.getElementById('loginPassword')?.addEventListener('keydown', e => { if (e.key === 'Enter') doLogin(); });
+document.getElementById('loginEmail')?.addEventListener('keydown', e => { if (e.key === 'Enter') doLogin(); });
+
+
 async function sbInsert(visit) {
+  const token = session?.access_token || SB_KEY;
   const res = await fetch(`${SB_URL}/rest/v1/visits`, {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
       'apikey': SB_KEY,
-      'Authorization': `Bearer ${SB_KEY}`,
+      'Authorization': `Bearer ${token}`,
       'Prefer': 'return=minimal'
     },
     body: JSON.stringify({
       id: visit.id,
       updated_at: visit.updatedAt,
       status: visit.status,
-      officer_name: visit.data?.officerName || '',
+      officer_name: visit.data?.officerName || session?.user?.user_metadata?.full_name || '',
       officer_region: visit.data?.province || '',
       company_name: visit.data?.companyName || '',
       sector: visit.data?.sector || '',
       location: visit.data?.location || '',
       visit_date: visit.data?.visitDate || null,
       data: visit.data,
-      sync_source: 'tablet'
+      sync_source: 'tablet',
+      inspector_id: session?.user?.id || null,
+      inspector_email: session?.user?.email || null
     })
   });
   if (res.status === 409) {
@@ -389,7 +502,7 @@ async function sbInsert(visit) {
       headers: {
         'Content-Type': 'application/json',
         'apikey': SB_KEY,
-        'Authorization': `Bearer ${SB_KEY}`,
+        'Authorization': `Bearer ${token}`,
         'Prefer': 'return=minimal'
       },
       body: JSON.stringify({
@@ -850,8 +963,8 @@ function setYears() { const y = new Date().getFullYear(); ['ey0', 'ey1', 'ey2'].
 window.addEventListener('online', updateOnline);
 window.addEventListener('offline', updateOnline);
 if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
-load(); updateOnline(); renderStats(); renderBadge(); renderAll();
 updateClock(); setInterval(updateClock, 30000);
+if (checkAuth()) { showApp(); } else { document.getElementById('loginScreen').style.display = 'flex'; }
 </script>
 </body>
 </html>
